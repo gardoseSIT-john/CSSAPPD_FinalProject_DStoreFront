@@ -1,5 +1,5 @@
 import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CURRENCY_CODE } from './currency';
@@ -9,17 +9,46 @@ import { Product } from './product.model';
   selector: 'app-product-cell',
   imports: [NgOptimizedImage, RouterLink, CurrencyPipe],
   template: `
-    <a class="cell" [routerLink]="['/product', product()._id]">
-      <div class="media">
-        <!-- The name is already in the link text, so the picture itself is decorative. -->
-        <img [ngSrc]="product().images[0]" fill sizes="(max-width: 600px) 50vw, 25vw" alt="" />
-      </div>
+    <div class="card">
+      <a
+        class="cell"
+        [class.dimmed]="admin() && !product().isActive"
+        [routerLink]="['/product', product()._id]"
+      >
+        <div class="media">
+          <!-- The name is already in the link text, so the picture itself is decorative. -->
+          <img [ngSrc]="product().images[0]" fill sizes="(max-width: 600px) 50vw, 25vw" alt="" />
+        </div>
 
-      <!-- DOM order = reading order: name, size, price. Position on screen is set in CSS. -->
-      <span class="name">{{ product().name }}</span>
-      <span class="size"><span class="sr-only">Size </span>{{ product().size }}</span>
-      <span class="price">{{ product().price | currency: currencyCode : 'symbol-narrow' }}</span>
-    </a>
+        <!-- DOM order = reading order: name, size, price. Position on screen is set in CSS. -->
+        <span class="name">{{ product().name }}</span>
+        <span class="size"><span class="sr-only">Size </span>{{ product().size }}</span>
+        <span class="price">{{ product().price | currency: currencyCode : 'symbol-narrow' }}</span>
+
+        @if (admin() && badge()) {
+          <span class="badge"><span class="sr-only">Status: </span>{{ badge() }}</span>
+        }
+      </a>
+
+      <!-- Buttons can't sit inside the link, so the admin controls are a separate row. -->
+      @if (admin()) {
+        <div class="admin-bar">
+          <button type="button" [attr.aria-label]="'Edit ' + product().name" (click)="edit.emit(product())">
+            Edit
+          </button>
+          <button
+            type="button"
+            [attr.aria-label]="(product().isActive ? 'Hide ' : 'Unhide ') + product().name"
+            (click)="toggleActive.emit(product())"
+          >
+            {{ product().isActive ? 'Hide' : 'Unhide' }}
+          </button>
+          <button type="button" [attr.aria-label]="'Remove ' + product().name" (click)="remove.emit(product())">
+            Remove
+          </button>
+        </div>
+      }
+    </div>
   `,
   styles: `
     :host { display: block; }
@@ -39,17 +68,20 @@ import { Product } from './product.model';
       background: #e5e5e5;
     }
     .media img { object-fit: cover; }
+    .dimmed .media { opacity: 0.45; }
 
     /* Dark backgrounds behind all text keep the contrast readable on any photo. */
-    .size {
+    .size, .badge {
       position: absolute;
       top: 0.5rem;
-      right: 0.5rem;
       padding: 0.15rem 0.5rem;
       border-radius: 4px;
       background: rgba(0, 0, 0, 0.8);
       font-size: 0.875rem;
     }
+    .size { right: 0.5rem; }
+    .badge { left: 0.5rem; }
+
     .price, .name {
       position: absolute;
       bottom: 0;
@@ -65,6 +97,13 @@ import { Product } from './product.model';
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
     }
 
     .sr-only {
@@ -87,5 +126,22 @@ import { Product } from './product.model';
 })
 export class ProductCell {
   readonly product = input.required<Product>();
+
+  /** True for a logged-in admin: shows status badges and the Edit, Hide and Remove buttons. */
+  readonly admin = input(false);
+
+  readonly edit = output<Product>();
+  readonly toggleActive = output<Product>();
+  readonly remove = output<Product>();
+
   protected readonly currencyCode = CURRENCY_CODE;
+
+  /** For admins: 'Hidden', 'Reserved', 'Sold', or a mix. Empty for a normal, visible item. */
+  protected readonly badge = computed(() => {
+    const p = this.product();
+    const labels: string[] = [];
+    if (!p.isActive) labels.push('Hidden');
+    if (p.status !== 'available') labels.push(p.status === 'reserved' ? 'Reserved' : 'Sold');
+    return labels.join(' · ');
+  });
 }

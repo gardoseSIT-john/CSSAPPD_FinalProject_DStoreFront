@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, output, signal, viewChild } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -11,6 +11,7 @@ import {
 } from '@angular/forms';
 
 import { Dialog } from '../dialog/dialog';
+import { Product } from '../shop-window/product.model';
 import { ProductService } from '../shop-window/product.service';
 import { ImageUploader } from './image-uploader';
 import { PRODUCT_TAGS } from './product-tags';
@@ -24,7 +25,7 @@ type TextField = 'name' | 'description' | 'size' | 'price';
   selector: 'app-product-panel',
   imports: [ReactiveFormsModule, Dialog, ImageUploader],
   template: `
-    <app-dialog title="Add product" (closed)="closed.emit()">
+    <app-dialog [title]="product() ? 'Edit product' : 'Add product'" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="field">
           <label for="product-name">Name</label>
@@ -118,7 +119,7 @@ type TextField = 'name' | 'description' | 'size' | 'price';
         <div class="actions">
           <button type="button" (click)="dialog().close()">Cancel</button>
           <button type="submit" [disabled]="uploading() || saving()">
-            {{ saving() ? 'Saving…' : 'Save product' }}
+            {{ saving() ? 'Saving…' : product() ? 'Save changes' : 'Save product' }}
           </button>
         </div>
       </form>
@@ -134,8 +135,11 @@ type TextField = 'name' | 'description' | 'size' | 'price';
     .actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
   `,
 })
-export class ProductPanel {
+export class ProductPanel implements OnInit {
   private readonly products = inject(ProductService);
+
+  /** Leave empty to add a new product. Pass a product to edit it. */
+  readonly product = input<Product | null>(null);
 
   /** Emits after the popup has closed (saved, X, Escape or Cancel). */
   readonly closed = output<void>();
@@ -169,6 +173,21 @@ export class ProductPanel {
   protected readonly saving = signal(false);
   protected readonly saveErrors = signal<string[]>([]);
 
+  ngOnInit(): void {
+    // Edit mode: fill the form with the product's current values.
+    const existing = this.product();
+    if (existing) {
+      this.form.patchValue({
+        name: existing.name,
+        description: existing.description,
+        size: existing.size,
+        price: existing.price,
+      });
+      this.images.set([...existing.images]);
+      this.selectedTags.set(existing.tags.filter((t) => (PRODUCT_TAGS as readonly string[]).includes(t)));
+    }
+  }
+
   protected showError(field: TextField): boolean {
     const control = this.form.controls[field];
     return control.invalid && (control.touched || this.submitted());
@@ -189,17 +208,24 @@ export class ProductPanel {
       return;
     }
 
+    const payload = {
+      name: value.name.trim(),
+      description: value.description.trim(),
+      size: value.size.trim(),
+      price: value.price,
+      tags: this.selectedTags(),
+      images: this.images(),
+    };
+
     this.saving.set(true);
     try {
-      await this.products.add({
-        name: value.name.trim(),
-        description: value.description.trim(),
-        size: value.size.trim(),
-        price: value.price,
-        tags: this.selectedTags(),
-        images: this.images(),
-      });
-      // Saved. Closing returns focus to the Add product button, and the grid already refreshed.
+      const existing = this.product();
+      if (existing) {
+        await this.products.update(existing._id, payload);
+      } else {
+        await this.products.add(payload);
+      }
+      // Saved. Closing returns focus to the button that opened the popup, and the grid already refreshed.
       this.dialog().close();
     } catch (err) {
       this.saveErrors.set(this.messagesFor(err));
@@ -215,6 +241,9 @@ export class ProductPanel {
       }
       if (err.status === 401) {
         return ['Your session expired. Log in again.'];
+      }
+      if (err.status === 404) {
+        return ['This product no longer exists. Close the form and check the list.'];
       }
       if (err.status === 0) {
         return ["Can't reach the server. Nothing was saved."];
