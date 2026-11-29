@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { MainPage } from './components/shop-window/main-page';
 import { NotFoundPage } from './components/app-shell/not-found-page';
+import { adminGuard } from './components/admin-access/admin-guard';
 
 export const routes: Routes = [
   // Public pages
@@ -28,10 +29,11 @@ export const routes: Routes = [
       import('./components/admin-access/admin-login-page').then((m) => m.AdminLoginPage),
   },
 
-  // Everything else under /admin is a lazy-loaded group.
-  // Feature 2 adds: canMatch: [adminGuard]
+  // Everything else under /admin is a lazy-loaded group behind the guard.
+  // canMatch runs before the group downloads, so logged-out visitors never get the admin files.
   {
     path: 'admin',
+    canMatch: [adminGuard],
     loadChildren: () => import('./components/admin-orders/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
 

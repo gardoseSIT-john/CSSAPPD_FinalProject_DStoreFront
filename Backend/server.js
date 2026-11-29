@@ -1,10 +1,14 @@
 // Backend/server.js
-// Feature 1: connects to MongoDB, allows the Angular app (CORS) and exposes a health check.
+// Feature 1: MongoDB connection, CORS, health check.
+// Feature 2: admin login route and the requireAdmin check.
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+
+const authRoutes = require('./routes/auth');
+const requireAdmin = require('./middleware/requireAdmin');
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
@@ -12,6 +16,10 @@ const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:4200';
 
 if (!MONGO_URI) {
   console.error('MONGO_URI is missing. Copy .env.example to .env and fill it in.');
+  process.exit(1);
+}
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing. Add a long random value to Backend/.env.');
   process.exit(1);
 }
 
@@ -27,6 +35,15 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   });
+});
+
+// POST /api/login
+app.use('/api', authRoutes);
+
+// Temporary: lets the main page prove that requireAdmin works.
+// Remove once real admin routes exist (Feature 4 onward).
+app.get('/api/admin/ping', requireAdmin, (req, res) => {
+  res.json({ ok: true, admin: req.admin.username });
 });
 
 async function start() {
