@@ -1,4 +1,5 @@
-import { Component, output, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, output, signal, viewChild } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -10,6 +11,7 @@ import {
 } from '@angular/forms';
 
 import { Dialog } from '../dialog/dialog';
+import { ProductService } from '../shop-window/product.service';
 import { ImageUploader } from './image-uploader';
 import { PRODUCT_TAGS } from './product-tags';
 
@@ -102,11 +104,22 @@ type TextField = 'name' | 'description' | 'size' | 'price';
           }
         </div>
 
-        <p role="status">{{ readyMessage() }}</p>
+        @if (saveErrors().length > 0) {
+          <div class="error" role="alert">
+            <p>The product wasn't saved:</p>
+            <ul>
+              @for (message of saveErrors(); track message) {
+                <li>{{ message }}</li>
+              }
+            </ul>
+          </div>
+        }
 
         <div class="actions">
           <button type="button" (click)="dialog().close()">Cancel</button>
-          <button type="submit" [disabled]="uploading()">Save product</button>
+          <button type="submit" [disabled]="uploading() || saving()">
+            {{ saving() ? 'Saving…' : 'Save product' }}
+          </button>
         </div>
       </form>
     </app-dialog>
@@ -122,7 +135,9 @@ type TextField = 'name' | 'description' | 'size' | 'price';
   `,
 })
 export class ProductPanel {
-  /** Emits after the popup has closed (X, Escape or Cancel). */
+  private readonly products = inject(ProductService);
+
+  /** Emits after the popup has closed (saved, X, Escape or Cancel). */
   readonly closed = output<void>();
 
   protected readonly dialog = viewChild.required(Dialog);
@@ -151,7 +166,8 @@ export class ProductPanel {
   protected readonly uploading = signal(false);
   protected readonly selectedTags = signal<string[]>([]);
   protected readonly submitted = signal(false);
-  protected readonly readyMessage = signal('');
+  protected readonly saving = signal(false);
+  protected readonly saveErrors = signal<string[]>([]);
 
   protected showError(field: TextField): boolean {
     const control = this.form.controls[field];
@@ -164,26 +180,46 @@ export class ProductPanel {
     );
   }
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     this.submitted.set(true);
+    this.saveErrors.set([]);
 
-    if (this.form.invalid || this.images().length === 0) {
-      this.readyMessage.set('');
+    const value = this.form.getRawValue();
+    if (this.form.invalid || value.price === null || this.images().length === 0) {
       return;
     }
 
-    const value = this.form.getRawValue();
-    const payload = {
-      name: value.name.trim(),
-      description: value.description.trim(),
-      size: value.size.trim(),
-      price: value.price,
-      tags: this.selectedTags(),
-      images: this.images(),
-    };
+    this.saving.set(true);
+    try {
+      await this.products.add({
+        name: value.name.trim(),
+        description: value.description.trim(),
+        size: value.size.trim(),
+        price: value.price,
+        tags: this.selectedTags(),
+        images: this.images(),
+      });
+      // Saved. Closing returns focus to the Add product button, and the grid already refreshed.
+      this.dialog().close();
+    } catch (err) {
+      this.saveErrors.set(this.messagesFor(err));
+    } finally {
+      this.saving.set(false);
+    }
+  }
 
-    // Temporary: Feature 4 sends this to the API.
-    console.log('Product ready to save (temporary):', payload);
-    this.readyMessage.set('Form is valid and ready to save. Saving arrives in Feature 4.');
+  private messagesFor(err: unknown): string[] {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 400 && Array.isArray(err.error?.errors)) {
+        return err.error.errors as string[];
+      }
+      if (err.status === 401) {
+        return ['Your session expired. Log in again.'];
+      }
+      if (err.status === 0) {
+        return ["Can't reach the server. Nothing was saved."];
+      }
+    }
+    return ['Something went wrong. Nothing was saved.'];
   }
 }

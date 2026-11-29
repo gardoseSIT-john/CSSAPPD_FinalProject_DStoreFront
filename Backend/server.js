@@ -1,6 +1,7 @@
 // Backend/server.js
 // Feature 1: MongoDB connection, CORS, health check.
-// Feature 2: admin login route and the requireAdmin check.
+// Feature 2: admin login.
+// Feature 4: products API.
 require('dotenv').config();
 
 const express = require('express');
@@ -8,7 +9,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
-const requireAdmin = require('./middleware/requireAdmin');
+const productRoutes = require('./routes/products');
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
@@ -29,7 +30,7 @@ const app = express();
 app.use(cors({ origin: FRONTEND_ORIGIN }));
 app.use(express.json());
 
-// Temporary health check. The main page calls it to prove the API and CORS work.
+// Health check. Handy for checking a deployment later.
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -37,14 +38,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// POST /api/login
-app.use('/api', authRoutes);
-
-// Temporary: lets the main page prove that requireAdmin works.
-// Remove once real admin routes exist (Feature 4 onward).
-app.get('/api/admin/ping', requireAdmin, (req, res) => {
-  res.json({ ok: true, admin: req.admin.username });
-});
+app.use('/api', authRoutes); // POST /api/login
+app.use('/api', productRoutes); // products and admin product list
 
 async function start() {
   try {
