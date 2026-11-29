@@ -3,11 +3,13 @@ import { HttpClient } from '@angular/common/http';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../admin-access/auth.service';
+import { ProductPanel } from '../product-panel/product-panel';
 
 type ApiState = 'checking' | 'connected' | 'error';
 
 @Component({
   selector: 'app-main-page',
+  imports: [ProductPanel],
   template: `
     <main>
       <h1>Main page</h1>
@@ -17,14 +19,20 @@ type ApiState = 'checking' | 'connected' | 'error';
       <!-- Temporary: remove after Feature 1 and 2 are signed off. -->
       <p role="status">API: {{ apiState() }}</p>
 
-      <!-- Temporary admin tools. The real controls arrive in Features 3 and 5. -->
       @if (auth.isLoggedIn()) {
-        <section aria-label="Temporary admin tools">
+        <section aria-label="Admin controls">
           <p>Admin mode</p>
+          <button type="button" (click)="panelOpen.set(true)">Add product</button>
+
+          <!-- Temporary admin tools from Feature 2. -->
           <button type="button" (click)="auth.logout()">Log out</button>
           <button type="button" (click)="checkSession()">Check admin session</button>
           <p role="status">{{ sessionMessage() }}</p>
         </section>
+
+        @if (panelOpen()) {
+          <app-product-panel (closed)="panelOpen.set(false)" />
+        }
       }
     </main>
   `,
@@ -38,6 +46,7 @@ export class MainPage {
 
   protected readonly apiState = signal<ApiState>('checking');
   protected readonly sessionMessage = signal('');
+  protected readonly panelOpen = signal(false);
 
   constructor() {
     this.http
