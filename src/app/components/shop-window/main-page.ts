@@ -1,10 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, Component, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../admin-access/auth.service';
 import { ConfirmDialog } from '../dialog/confirm-dialog';
 import { ProductPanel } from '../product-panel/product-panel';
+import { PRODUCT_TAGS } from '../product-panel/product-tags';
 import { Product } from './product.model';
 import { ProductCell } from './product-cell';
 import { ProductService } from './product.service';
@@ -16,15 +28,9 @@ import { ProductService } from './product.service';
     <main>
       <h1 #pageHeading tabindex="-1">Shop</h1>
 
-      <!-- Temporary: shows the ?tag= value until the tag filter exists (Feature 6). -->
-      <p>Tag in the URL: {{ tag() ?? 'none' }}</p>
-
       @if (auth.isLoggedIn()) {
         <section aria-label="Admin controls">
-          <p>Admin mode</p>
           <button type="button" (click)="panelOpen.set(true)">Add product</button>
-          <!-- Temporary until the navbar arrives in Feature 7. -->
-          <button type="button" (click)="auth.logout()">Log out</button>
         </section>
       }
 
@@ -34,6 +40,13 @@ import { ProductService } from './product.service';
         <p role="alert" class="error">{{ actionError() }}</p>
       }
 
+      <div class="chips" role="group" aria-label="Filter by tag">
+        <button type="button" [attr.aria-pressed]="!tag()" (click)="setTag(null)">All</button>
+        @for (t of tags; track t) {
+          <button type="button" [attr.aria-pressed]="tag() === t" (click)="setTag(t)">{{ t }}</button>
+        }
+      </div>
+
       @if (shop.error()) {
         <p role="alert">{{ shop.error() }}</p>
         <button type="button" (click)="shop.load()">Retry</button>
@@ -41,9 +54,11 @@ import { ProductService } from './product.service';
         <p role="status">Loading…</p>
       } @else if (shop.products().length === 0) {
         <p>Nothing here yet.</p>
+      } @else if (visibleProducts().length === 0) {
+        <p>No items with this tag.</p>
       } @else {
         <ul class="grid">
-          @for (product of shop.products(); track product._id) {
+          @for (product of visibleProducts(); track product._id) {
             <li>
               <app-product-cell
                 [product]="product"
@@ -79,6 +94,25 @@ import { ProductService } from './product.service';
     </main>
   `,
   styles: `
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .chips button {
+      padding: 0.35rem 0.9rem;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+    .chips button[aria-pressed='true'] {
+      background: #1f3864;
+      border-color: #1f3864;
+      color: #fff;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -92,11 +126,21 @@ import { ProductService } from './product.service';
 })
 export class MainPage {
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
   protected readonly shop = inject(ProductService);
 
-  // Filled from /?tag=... thanks to withComponentInputBinding().
+  /** The chosen tag, filled from /?tag=... thanks to withComponentInputBinding(). */
   readonly tag = input<string>();
+
+  protected readonly tags = PRODUCT_TAGS;
+
+  /** The items to show: everything, or only those with the chosen tag. */
+  protected readonly visibleProducts = computed(() => {
+    const chosen = this.tag();
+    const all = this.shop.products();
+    return chosen ? all.filter((p) => p.tags.includes(chosen)) : all;
+  });
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('pageHeading');
 
@@ -114,6 +158,11 @@ export class MainPage {
     toObservable(this.auth.isLoggedIn)
       .pipe(takeUntilDestroyed())
       .subscribe(() => void this.shop.load());
+  }
+
+  /** Puts the chosen tag in the address (?tag=jackets), or clears it for 'All'. */
+  protected setTag(tag: string | null): void {
+    void this.router.navigate([], { queryParams: { tag }, queryParamsHandling: 'merge' });
   }
 
   protected async toggleActive(product: Product): Promise<void> {

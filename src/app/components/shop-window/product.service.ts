@@ -49,6 +49,15 @@ export class ProductService {
     }
   }
 
+  /**
+   * Fetches one product for its details page.
+   * Throws an HttpErrorResponse with status 404 when it is unknown, hidden or removed.
+   * Reserved and sold items are returned, with their status.
+   */
+  getOne(id: string): Promise<Product> {
+    return firstValueFrom(this.http.get<Product>(`${this.url}/${encodeURIComponent(id)}`));
+  }
+
   // The four methods below are admin-only. Each reloads the list when it succeeds,
   // and passes errors on to the caller.
 

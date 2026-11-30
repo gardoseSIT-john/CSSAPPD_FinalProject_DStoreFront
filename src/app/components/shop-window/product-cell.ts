@@ -2,6 +2,7 @@ import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { cloudinaryUrl } from './cloudinary-image';
 import { CURRENCY_CODE } from './currency';
 import { Product } from './product.model';
 
@@ -17,7 +18,7 @@ import { Product } from './product.model';
       >
         <div class="media">
           <!-- The name is already in the link text, so the picture itself is decorative. -->
-          <img [ngSrc]="product().images[0]" fill sizes="(max-width: 600px) 50vw, 25vw" alt="" />
+          <img [ngSrc]="imageUrl()" width="400" height="533" alt="" />
         </div>
 
         <!-- DOM order = reading order: name, size, price. Position on screen is set in CSS. -->
@@ -67,7 +68,13 @@ import { Product } from './product.model';
       aspect-ratio: 3 / 4;
       background: #e5e5e5;
     }
-    .media img { object-fit: cover; }
+    .media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .dimmed .media { opacity: 0.45; }
 
     /* Dark backgrounds behind all text keep the contrast readable on any photo. */
@@ -135,6 +142,9 @@ export class ProductCell {
   readonly remove = output<Product>();
 
   protected readonly currencyCode = CURRENCY_CODE;
+
+  /** A small Cloudinary copy of the first picture. */
+  protected readonly imageUrl = computed(() => cloudinaryUrl(this.product().images[0], 400));
 
   /** For admins: 'Hidden', 'Reserved', 'Sold', or a mix. Empty for a normal, visible item. */
   protected readonly badge = computed(() => {

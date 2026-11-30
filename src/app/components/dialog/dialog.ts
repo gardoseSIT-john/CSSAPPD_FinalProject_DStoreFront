@@ -14,7 +14,9 @@ import { afterNextRender, Component, ElementRef, input, OnDestroy, output, viewC
     <dialog #dlg [attr.aria-labelledby]="titleId" (close)="onNativeClose()">
       <header>
         <h2 [id]="titleId">{{ title() }}</h2>
-        <button type="button" aria-label="Close dialog" (click)="close()">&times;</button>
+        @if (showClose()) {
+          <button type="button" aria-label="Close dialog" (click)="close()">&times;</button>
+        }
       </header>
       <ng-content />
     </dialog>
@@ -43,6 +45,9 @@ export class Dialog implements OnDestroy {
   protected readonly titleId = `dialog-title-${Dialog.nextId++}`;
 
   readonly title = input.required<string>();
+
+  /** Set to false to hide the X button, for popups that already have a Cancel button. */
+  readonly showClose = input(true);
 
   /** Emits when the dialog has closed (X button, Escape, Cancel or close()). */
   readonly closed = output<void>();
