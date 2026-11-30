@@ -9,20 +9,17 @@ import { BRAND } from '../brand.config';
   host: {
     role: 'button',
     tabindex: '0',
-    '[attr.aria-label]': 'stage() === 1 ? "Welcome. Press to continue" : "Press to enter the store"',
+    'aria-label': 'Press to enter the store',
     '[class.leaving]': 'leaving()',
-    '(click)': 'next()',
-    '(keydown.enter)': 'next()',
-    '(keydown.space)': 'next()',
+    '(click)': 'enter()',
+    '(keydown.enter)': 'enter()',
+    '(keydown.space)': 'enter()',
   },
 })
 export class Intro {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly brand = BRAND;
-
-  // 1 = "Welcome" screen, 2 = "This is D STORE" screen
-  protected readonly stage = signal(1);
   protected readonly leaving = signal(false);
   readonly finished = output<void>();
 
@@ -31,11 +28,7 @@ export class Intro {
     afterNextRender(() => this.el.nativeElement.focus());
   }
 
-  protected next(): void {
-    if (this.stage() === 1) {
-      this.stage.set(2);
-      return;
-    }
+  protected enter(): void {
     if (!this.leaving()) {
       this.leaving.set(true);
       setTimeout(() => this.finished.emit(), 800);
