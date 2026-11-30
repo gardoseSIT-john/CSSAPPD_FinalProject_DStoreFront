@@ -4,17 +4,17 @@
  */
 export const BRAND = {
   name: 'PITSTOP',
-  tagline: 'Quality Lineup for the Everyday Comfort and Fashion',
+  tagline: 'Quality Lineup for Everyday Comfort and Fashion',
 
   // the moving text band under the hero
   notices: [
     'Support hours from 8AM to 11PM',
-    'Quality Lineup for the Everyday Comfort and Fashion',
+    'Quality Lineup for Everyday Comfort and Fashion',
     'Follow us on Instagram',
   ],
 
   // shown on the admin Service Center page (change to your real email)
-  supportEmail: 'support@example.com',
+  supportEmail: 'pitstopsc@gmail.com',
   supportHours: '8AM to 11PM, every day',
 
   // the note at the bottom of the home page
@@ -33,4 +33,4 @@ export const BRAND = {
       'Thank you for trusting us with your rotation.',
     signOff: 'Quality Line,',
   },
-};
+};

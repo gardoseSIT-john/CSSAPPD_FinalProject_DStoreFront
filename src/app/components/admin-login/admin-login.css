@@ -8,7 +8,6 @@
   justify-content: center;
   padding: 64px 16px;
   text-align: center;
-  padding-top: 112px;
   overflow: hidden;
   background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
   animation: circle-reveal 1s cubic-bezier(0.7, 0, 0.2, 1) both;
@@ -116,12 +115,15 @@ button:disabled {
 }
 
 /* ---------- links ---------- */
+/* same width as the form, one link at each edge */
 .links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: space-between;
   gap: 12px 28px;
-  margin-top: 28px;
+  width: 100%;
+  max-width: 24rem;
+  margin-top: 22px;
   opacity: 0;
   animation: fade-up 0.7s ease 1.6s forwards;
 }
@@ -144,11 +146,6 @@ a:hover {
 @keyframes circle-reveal {
   from { clip-path: circle(0% at 50% 50%); }
   to { clip-path: circle(150% at 50% 50%); }
-}
-
-@keyframes band-in {
-  from { opacity: 0; transform: translateY(-100%); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fade-up {
