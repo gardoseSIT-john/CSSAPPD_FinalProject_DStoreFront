@@ -2,19 +2,26 @@ import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { OrderDetailsPanel } from '../checkout/order-details-panel';
+import { UnavailableItem } from '../checkout/order.model';
 import { cloudinaryUrl } from '../shop-window/cloudinary-image';
 import { CURRENCY_CODE } from '../shop-window/currency';
 import { CartLine, CartService } from './cart.service';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [CurrencyPipe, NgOptimizedImage, RouterLink],
+  imports: [CurrencyPipe, NgOptimizedImage, RouterLink, OrderDetailsPanel],
   template: `
     <main>
       <h1 #pageHeading tabindex="-1">Cart</h1>
 
       <!-- Announces what happened after an item is removed. -->
       <p role="status">{{ notice() }}</p>
+
+      <!-- Shown when someone else bought an item while this customer was checking out. -->
+      @if (takenMessage()) {
+        <p class="flag" role="alert">{{ takenMessage() }}</p>
+      }
 
       @if (cart.error()) {
         <p role="alert">{{ cart.error() }}</p>
@@ -56,11 +63,15 @@ import { CartLine, CartService } from './cart.service';
           <p class="flag" role="alert">Some items are no longer available. Remove them to continue.</p>
         }
 
-        <!-- Temporary: the checkout popup arrives in Feature 8. -->
-        <button type="button" disabled>Proceed to checkout</button>
-        <p class="note">Checkout arrives in Feature 8.</p>
+        <button type="button" [disabled]="!cart.canCheckout()" (click)="checkoutOpen.set(true)">
+          Proceed to checkout
+        </button>
 
         <p><a routerLink="/">Continue shopping</a></p>
+      }
+
+      @if (checkoutOpen()) {
+        <app-order-details-panel (closed)="checkoutOpen.set(false)" (itemsTaken)="onItemsTaken($event)" />
       }
     </main>
   `,
@@ -79,7 +90,6 @@ import { CartLine, CartService } from './cart.service';
     .unavailable .info { opacity: 0.75; }
     .flag { color: #b00020; font-weight: 600; }
     .total { font-size: 1.25rem; font-weight: 600; }
-    .note { font-size: 0.875rem; color: #595959; }
   `,
 })
 export class CartPage {
@@ -88,6 +98,8 @@ export class CartPage {
 
   protected readonly currencyCode = CURRENCY_CODE;
   protected readonly notice = signal('');
+  protected readonly takenMessage = signal('');
+  protected readonly checkoutOpen = signal(false);
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('pageHeading');
 
@@ -109,5 +121,18 @@ export class CartPage {
     this.notice.set(`${line.product?.name ?? 'The item'} was removed from your cart.`);
     // The Remove button no longer exists, so put focus on the page heading instead of losing it.
     afterNextRender(() => this.heading()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Someone else got these items first: remove them from the cart and explain. The other items stay. */
+  protected onItemsTaken(items: UnavailableItem[]): void {
+    for (const item of items) {
+      this.cart.remove(item.id);
+    }
+    const names = items.map((item) => item.name ?? 'An item').join(', ');
+    this.takenMessage.set(
+      items.length === 1
+        ? `This item was just taken: ${names}. It was removed from your cart.`
+        : `These items were just taken: ${names}. They were removed from your cart.`,
+    );
   }
 }

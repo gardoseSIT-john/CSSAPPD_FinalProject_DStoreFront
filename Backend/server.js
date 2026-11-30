@@ -2,6 +2,7 @@
 // Feature 1: MongoDB connection, CORS, health check.
 // Feature 2: admin login.
 // Feature 4: products API.
+// Feature 8: placing orders.
 require('dotenv').config();
 
 const express = require('express');
@@ -10,6 +11,7 @@ const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
+const orderRoutes = require('./routes/orders');
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
@@ -40,6 +42,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api', authRoutes); // POST /api/login
 app.use('/api', productRoutes); // products and admin product list
+app.use('/api', orderRoutes); // POST /api/orders
 
 async function start() {
   try {
