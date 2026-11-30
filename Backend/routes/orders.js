@@ -5,10 +5,20 @@ const rateLimit = require('express-rate-limit');
 
 const Order = require('../models/order');
 const Product = require('../models/product');
+const requireAdmin = require('../middleware/requireAdmin');
 
 const router = express.Router();
 
 const MAX_ITEMS = 20;
+
+// Which current statuses an order may move FROM, for each status it can move TO.
+// pending -> confirmed -> completed, or cancelled from pending or confirmed.
+// completed and cancelled are final.
+const TRANSITIONS = {
+  confirmed: ['pending'],
+  completed: ['confirmed'],
+  cancelled: ['pending', 'confirmed'],
+};
 
 // Slows down order spam: 20 orders per 15 minutes from one address.
 // The counter lives in memory, so restarting the server resets it.
@@ -62,7 +72,9 @@ async function release(products) {
   );
 }
 
-// POST /api/orders (public): place an order
+// ---------- Public ----------
+
+// POST /api/orders: place an order
 router.post('/orders', orderLimiter, async (req, res) => {
   const body = req.body || {};
   const reserved = [];
@@ -164,6 +176,81 @@ router.post('/orders', orderLimiter, async (req, res) => {
     if (err.name === 'ValidationError') {
       return res.status(400).json({ message: 'Please fix the following.', errors: validationMessages(err) });
     }
+    console.error('Orders error:', err.message);
+    return res.status(500).json({ message: 'Something went wrong. Try again.' });
+  }
+});
+
+// ---------- Admin ----------
+
+// GET /api/admin/orders: every order, newest first. Optional ?status=pending (or another status).
+router.get('/admin/orders', requireAdmin, async (req, res) => {
+  try {
+    const filter = {};
+    if (req.query.status !== undefined) {
+      if (typeof req.query.status !== 'string' || !Order.ORDER_STATUSES.includes(req.query.status)) {
+        return res.status(400).json({ message: 'Unknown status.' });
+      }
+      filter.status = req.query.status;
+    }
+    const orders = await Order.find(filter).sort({ createdAt: -1 }).limit(500);
+    return res.json(orders);
+  } catch (err) {
+    console.error('Orders error:', err.message);
+    return res.status(500).json({ message: 'Something went wrong. Try again.' });
+  }
+});
+
+// PATCH /api/admin/orders/:id/status  with { "status": "confirmed" | "completed" | "cancelled" }
+// Moves an order along its lifecycle and keeps the products' sale status in step:
+//   completed -> its items become sold
+//   cancelled -> its items go back on sale (available)
+router.patch('/admin/orders/:id/status', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const next = req.body && req.body.status;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+    if (typeof next !== 'string' || !TRANSITIONS[next]) {
+      return res.status(400).json({ message: 'Status must be confirmed, completed or cancelled.' });
+    }
+
+    // The change only happens if the order is still in an allowed status. Two quick clicks
+    // (or two admin tabs) can't apply the same step twice.
+    const before = await Order.findOneAndUpdate(
+      { _id: id, status: { $in: TRANSITIONS[next] } },
+      { $set: { status: next } },
+      { new: false }
+    );
+
+    if (!before) {
+      const existing = await Order.findById(id).select('status');
+      if (!existing) {
+        return res.status(404).json({ message: 'Order not found.' });
+      }
+      return res
+        .status(409)
+        .json({ message: `This order is ${existing.status}, so it can't be marked ${next}.` });
+    }
+
+    const productIds = before.items.map((item) => item.product);
+    try {
+      if (next === 'completed') {
+        await Product.updateMany({ _id: { $in: productIds } }, { $set: { status: 'sold' } });
+      } else if (next === 'cancelled') {
+        await Product.updateMany({ _id: { $in: productIds }, status: 'reserved' }, { $set: { status: 'available' } });
+      }
+    } catch (err) {
+      // Undo the order change so the order and its items don't disagree.
+      await Order.updateOne({ _id: id }, { $set: { status: before.status } });
+      throw err;
+    }
+
+    const updated = await Order.findById(id);
+    return res.json(updated);
+  } catch (err) {
     console.error('Orders error:', err.message);
     return res.status(500).json({ message: 'Something went wrong. Try again.' });
   }

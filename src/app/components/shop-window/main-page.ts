@@ -133,6 +133,9 @@ export class MainPage {
   /** The chosen tag, filled from /?tag=... thanks to withComponentInputBinding(). */
   readonly tag = input<string>();
 
+  /** The navbar's Add product link opens /?add=1. The page opens the form, then clears it. */
+  readonly add = input<string>();
+
   protected readonly tags = PRODUCT_TAGS;
 
   /** The items to show: everything, or only those with the chosen tag. */
@@ -158,6 +161,21 @@ export class MainPage {
     toObservable(this.auth.isLoggedIn)
       .pipe(takeUntilDestroyed())
       .subscribe(() => void this.shop.load());
+
+    // The navbar's Add product link: open the form (admins only), then remove ?add=1 from the address.
+    toObservable(this.add)
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => {
+        if (!value) return;
+        if (this.auth.isLoggedIn()) {
+          this.panelOpen.set(true);
+        }
+        void this.router.navigate([], {
+          queryParams: { add: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+      });
   }
 
   /** Puts the chosen tag in the address (?tag=jackets), or clears it for 'All'. */

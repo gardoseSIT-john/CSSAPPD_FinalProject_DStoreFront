@@ -17,6 +17,8 @@ import { CartService } from '../cart/cart.service';
 
         @if (auth.isLoggedIn()) {
           <span class="admin-label">Admin mode</span>
+          <a routerLink="/" [queryParams]="{ add: 1 }">Add product</a>
+          <a routerLink="/admin/orders">Orders</a>
           <button type="button" (click)="auth.logout()">Log out</button>
         }
 
