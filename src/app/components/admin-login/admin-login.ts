@@ -2,10 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { MarqueeBand } from '../marquee-band/marquee-band';
+import { BRAND } from '../brand.config';
 
 @Component({
   selector: 'app-admin-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MarqueeBand],
   templateUrl: './admin-login.html',
   styleUrl: './admin-login.css',
 })
@@ -13,6 +15,8 @@ export class AdminLogin {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
+
+  protected readonly marquee = [BRAND.name, 'Admin', 'Underdogs build here', 'Staff only'];
 
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
@@ -39,4 +43,4 @@ export class AdminLogin {
       },
     });
   }
-}
+}

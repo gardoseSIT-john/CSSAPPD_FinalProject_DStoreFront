@@ -13,6 +13,10 @@ export const BRAND = {
     'Follow us on Instagram',
   ],
 
+  // shown on the admin Service Center page (change to your real email)
+  supportEmail: 'support@example.com',
+  supportHours: '8AM to 11PM, every day',
+
   // the note at the bottom of the home page
   ceo: {
     name: 'Dan Dela Cruz',
@@ -29,4 +33,4 @@ export const BRAND = {
       'Thank you for trusting us with your rotation.',
     signOff: 'Quality Line,',
   },
-};
+};

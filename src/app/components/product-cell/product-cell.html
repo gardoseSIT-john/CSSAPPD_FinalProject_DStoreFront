@@ -10,6 +10,10 @@
       <div class="placeholder" role="img" aria-label="No image available"></div>
     }
 
+    @if (product().stock <= 0) {
+      <span class="sold">Sold out</span>
+    }
+
     @if (product().size.length > 0) {
       <span class="size">{{ product().size.join(' · ') }}</span>
     }

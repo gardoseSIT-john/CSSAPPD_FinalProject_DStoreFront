@@ -11,4 +11,4 @@ import { Product } from '../product.model';
 })
 export class ProductCell {
   readonly product = input.required<Product>();
-}
+}

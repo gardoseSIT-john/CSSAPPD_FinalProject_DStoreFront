@@ -1,7 +1,10 @@
-<main class="login">
-  <h1>Admin login</h1>
+<section class="stage">
+  <app-marquee-band class="top-band" [items]="marquee" />
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <p class="small">This is where the underdogs build</p>
+  <h1 class="mark">ADMIN</h1>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">
       <label for="username">Username</label>
       <input id="username" type="text" formControlName="username" autocomplete="username" />
@@ -27,5 +30,8 @@
     </button>
   </form>
 
-  <p><a routerLink="/">← Back to shop</a></p>
-</main>
+  <nav class="links">
+    <a routerLink="/admin/register">Register</a>
+    <a routerLink="/">Back to shop</a>
+  </nav>
+</section>

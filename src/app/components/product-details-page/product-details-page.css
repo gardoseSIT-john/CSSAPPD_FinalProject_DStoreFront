@@ -91,7 +91,7 @@ h1 {
 }
 
 .price {
-  margin: 14px 0 30px;
+  margin: 14px 0 10px;
   font-family: var(--mono);
   font-size: 1.3rem;
   color: var(--accent);
@@ -161,4 +161,22 @@ h1 {
   .info {
     position: static;
   }
+}
+
+.stock {
+  margin: 0 0 30px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stock.out {
+  color: #ff6b6b;
+}
+
+.order-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }

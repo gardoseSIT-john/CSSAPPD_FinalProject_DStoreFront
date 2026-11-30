@@ -184,3 +184,433 @@ body.intro-open app-hero-carousel * {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* =====================================================================
+   Admin panel: seller-center layout in the store's dark theme.
+   Everything is inside .adm (set on the admin sidebar layout).
+   ===================================================================== */
+.adm {
+  --a-bg: #0a0a0a;
+  --a-card: #141414;
+  --a-raised: #1b1b1b;
+  --a-ink: #ffffff;
+  --a-text: rgba(255, 255, 255, 0.72);
+  --a-muted: #8f8f8f;
+  --a-line: #262626;
+  --a-line-strong: #3a3a3a;
+  --a-primary: #ffffff;
+  --a-on-primary: #000000;
+  --a-primary-soft: rgba(255, 255, 255, 0.08);
+  --a-red: #ff6b6b;
+  --a-red-soft: rgba(255, 107, 107, 0.12);
+  --a-green: #4ade80;
+  --a-green-soft: rgba(74, 222, 128, 0.12);
+  --a-orange: #fbbf24;
+  --a-orange-soft: rgba(251, 191, 36, 0.12);
+  --a-blue: #7cb3ff;
+  --a-blue-soft: rgba(124, 179, 255, 0.12);
+
+  color-scheme: dark;
+  color: var(--a-ink);
+  background: var(--a-bg);
+}
+
+.adm-page {
+  max-width: 1280px;
+  padding: 28px clamp(16px, 3vw, 36px) 56px;
+}
+
+.adm-crumbs {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.adm-crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.adm-crumbs a:hover {
+  color: #fff;
+}
+
+.adm-title {
+  margin: 0 0 22px;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.adm-card {
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--a-line);
+  border-radius: 16px;
+  background: var(--a-card);
+}
+
+.adm-card > h2,
+.adm-card-head h2 {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.adm-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-muted {
+  color: var(--a-muted);
+}
+
+.adm-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.adm-link:hover {
+  text-decoration-color: #fff;
+}
+
+.adm-link.is-danger {
+  color: var(--a-red);
+  text-decoration-color: rgba(255, 107, 107, 0.35);
+}
+
+/* ---------- buttons (pill, like the store) ---------- */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.adm-btn:hover:not(:disabled) {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.adm-btn-primary {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.adm-btn-primary:hover:not(:disabled) {
+  background: #fff;
+  opacity: 0.82;
+}
+
+.adm-btn-danger {
+  border-color: rgba(255, 107, 107, 0.45);
+  color: var(--a-red);
+}
+
+.adm-btn-danger:hover:not(:disabled) {
+  border-color: var(--a-red);
+  background: var(--a-red-soft);
+}
+
+.adm-btn-sm {
+  padding: 7px 14px;
+  font-size: 0.66rem;
+}
+
+.adm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- form fields ---------- */
+.adm-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.adm-label.req::after {
+  content: ' *';
+  color: var(--a-red);
+}
+
+.adm-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.adm-input::placeholder {
+  color: #5c5c5c;
+}
+
+.adm-input:focus {
+  outline: none;
+  border-color: #fff;
+}
+
+textarea.adm-input {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.adm-hint {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--a-muted);
+}
+
+.adm-error {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--a-red);
+}
+
+/* ---------- on/off switch: <button role="switch" aria-checked="true"> ---------- */
+.adm-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 999px;
+  background: #222;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.adm-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8f8f8f;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.adm-switch[aria-checked='true'] {
+  border-color: #fff;
+  background: #fff;
+}
+
+.adm-switch[aria-checked='true']::after {
+  background: #000;
+  transform: translateX(20px);
+}
+
+.adm-switch:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* ---------- tabs ---------- */
+.adm-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--a-line);
+  scrollbar-width: none;
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 12px 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--a-muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.adm-tab:hover {
+  color: #fff;
+}
+
+.adm-tab.on {
+  border-bottom-color: #fff;
+  color: #fff;
+}
+
+.adm-tab-num {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: 0.62rem;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.adm-tab-num.is-quiet {
+  background: var(--a-raised);
+  color: var(--a-muted);
+}
+
+/* ---------- badges ---------- */
+.adm-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--a-raised);
+  color: var(--a-text);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.adm-badge.is-blue {
+  background: var(--a-blue-soft);
+  color: var(--a-blue);
+}
+
+.adm-badge.is-green {
+  background: var(--a-green-soft);
+  color: var(--a-green);
+}
+
+.adm-badge.is-red {
+  background: var(--a-red-soft);
+  color: var(--a-red);
+}
+
+.adm-badge.is-orange {
+  background: var(--a-orange-soft);
+  color: var(--a-orange);
+}
+
+/* ---------- banners & empty states ---------- */
+.adm-alert {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: var(--a-raised);
+  color: var(--a-text);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.adm-alert.is-error {
+  border-color: rgba(255, 107, 107, 0.35);
+  background: var(--a-red-soft);
+  color: #ffb3b3;
+}
+
+.adm-alert code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.adm-empty {
+  padding: 40px 16px;
+  color: var(--a-muted);
+  text-align: center;
+}
+
+/* ---------- tables ---------- */
+.adm-table-wrap {
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.adm-table th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--a-line);
+  color: var(--a-muted);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--a-line);
+  vertical-align: top;
+}
+
+.adm-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.adm-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  background: var(--a-raised);
+  object-fit: cover;
+}

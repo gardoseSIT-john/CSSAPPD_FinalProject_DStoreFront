@@ -24,6 +24,16 @@
       }
 
       <div class="field">
+        <label for="quantity">Quantity ({{ product().stock }} available)</label>
+        <input id="quantity" type="number" min="1" [max]="product().stock" step="1" formControlName="quantity" />
+        @if (form.controls.quantity.touched && !quantityOk()) {
+          <p class="error" role="alert">Choose 1 to {{ product().stock }}.</p>
+        } @else {
+          <p class="total">Total: {{ product().price * form.controls.quantity.value | currency: 'PHP' }}</p>
+        }
+      </div>
+
+      <div class="field">
         <label for="customerName">Your name</label>
         <input id="customerName" type="text" formControlName="customerName" autocomplete="name" />
         @if (form.controls.customerName.touched && form.controls.customerName.invalid) {
@@ -56,4 +66,4 @@
       </div>
     </form>
   }
-</dialog>
+</dialog>

@@ -34,4 +34,4 @@ export class Intro {
       setTimeout(() => this.finished.emit(), 800);
     }
   }
-}
+}

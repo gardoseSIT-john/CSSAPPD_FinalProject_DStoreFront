@@ -1,0 +1,86 @@
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › Service Center</p>
+  <h1 class="adm-title">Service Center</h1>
+
+  <div class="layout">
+    <section class="adm-card">
+      <h2>Email us</h2>
+      <p class="adm-muted intro">Write your message here. It opens in your email app, ready to send.</p>
+
+      <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+        <div class="two">
+          <div class="field">
+            <label class="adm-label req" for="sc-name">Your name</label>
+            <input id="sc-name" class="adm-input" formControlName="name" autocomplete="name" />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p class="adm-error">Your name is required.</p>
+            }
+          </div>
+          <div class="field">
+            <label class="adm-label" for="sc-topic">Topic</label>
+            <select id="sc-topic" class="adm-input" formControlName="topic">
+              @for (t of topics; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="adm-label req" for="sc-subject">Subject</label>
+          <input id="sc-subject" class="adm-input" formControlName="subject" placeholder="Ex. Customer can't see a product" />
+          @if (form.controls.subject.touched && form.controls.subject.invalid) {
+            <p class="adm-error">Add a short subject.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="adm-label req" for="sc-message">Message</label>
+          <textarea id="sc-message" class="adm-input" rows="7" formControlName="message" placeholder="Tell us what happened, and the order ID if there is one."></textarea>
+          @if (form.controls.message.touched && form.controls.message.invalid) {
+            <p class="adm-error">Write at least 10 characters.</p>
+          }
+        </div>
+
+        <div class="send">
+          @if (opened()) {
+            <p class="adm-hint">Your email app should be open. Nothing happened? Email <b>{{ brand.supportEmail }}</b> directly.</p>
+          }
+          <button type="submit" class="adm-btn adm-btn-primary">Open in email</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="adm-card">
+        <h2>Contact</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd><a class="mail" [href]="'mailto:' + brand.supportEmail">{{ brand.supportEmail }}</a></dd>
+          </div>
+          <div>
+            <dt>Support hours</dt>
+            <dd>{{ brand.supportHours }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="adm-card">
+        <h2>Quick answers</h2>
+        <details>
+          <summary>How do I hide a product?</summary>
+          <p>In Manage Products, turn its Active switch off. It disappears from the store but isn’t deleted.</p>
+        </details>
+        <details>
+          <summary>Why does a product say Sold Out?</summary>
+          <p>Its stock is 0. Click the stock number in Manage Products and type a new amount.</p>
+        </details>
+        <details>
+          <summary>When does money reach My Balance?</summary>
+          <p>When you mark the order Delivered. Cancelled, failed and returned orders put their stock back.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div>

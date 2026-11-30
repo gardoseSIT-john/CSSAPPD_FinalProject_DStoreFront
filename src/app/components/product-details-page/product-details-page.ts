@@ -30,4 +30,4 @@ export class ProductDetailsPage {
   protected select(index: number) {
     this.selected.set(index);
   }
-}
+}

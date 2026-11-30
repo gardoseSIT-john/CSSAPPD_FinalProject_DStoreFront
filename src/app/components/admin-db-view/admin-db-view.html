@@ -1,1 +1,146 @@
-<p>admin-db-view works!</p>
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › Manage Products</p>
+
+  <div class="head">
+    <h1 class="adm-title">Manage Products</h1>
+    <a class="adm-btn adm-btn-primary" routerLink="/admin/products/new">+ Add Product</a>
+  </div>
+
+  <section class="adm-card">
+    <div class="toolbar">
+      <nav class="adm-tabs" aria-label="Filter products">
+        @for (t of tabs; track t.key) {
+          <a
+            class="adm-tab"
+            [class.on]="tab() === t.key"
+            routerLink="."
+            [queryParams]="{ tab: t.key === 'all' ? null : t.key }"
+          >
+            {{ t.label }}
+            <span class="adm-tab-num" [class.is-quiet]="t.key !== 'soldout' || counts()[t.key] === 0">{{ counts()[t.key] }}</span>
+          </a>
+        }
+      </nav>
+      <input
+        class="adm-input search"
+        type="search"
+        placeholder="Search name, ID or category"
+        aria-label="Search products"
+        (input)="query.set($any($event.target).value)"
+      />
+    </div>
+
+    @if (error()) {
+      <p class="adm-alert is-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="adm-empty">Loading products…</p>
+    } @else if (filtered().length === 0) {
+      <div class="adm-empty">
+        <p>No products here.</p>
+        <a class="adm-btn" routerLink="/admin/products/new">+ Add Product</a>
+      </div>
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Product Info</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Active</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtered(); track p._id) {
+              <tr [class.busy]="saving() === p._id" [class.hidden]="!p.active">
+                <td>
+                  <div class="info">
+                    @if (p.images.length > 0) {
+                      <img class="adm-thumb" [src]="p.images[0]" alt="" />
+                    } @else {
+                      <span class="adm-thumb"></span>
+                    }
+                    <div class="text">
+                      <a class="name" [routerLink]="['/admin/products', p._id, 'edit']">{{ p.name }}</a>
+                      <span class="meta">ID: {{ p._id }}</span>
+                      @if (p.size.length > 0) {
+                        <span class="meta">Sizes: {{ p.size.join(', ') }}</span>
+                      }
+                      @if (p.tags.length > 0) {
+                        <span class="tags">
+                          @for (t of p.tags; track t) {
+                            <span class="adm-badge">{{ t }}</span>
+                          }
+                        </span>
+                      }
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <label class="edit">
+                    <span class="unit">₱</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [value]="p.price"
+                      [attr.aria-label]="'Price of ' + p.name"
+                      (change)="setNumber(p, 'price', $any($event.target))"
+                    />
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+                  </label>
+                </td>
+
+                <td>
+                  <label class="edit">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      [value]="p.stock"
+                      [attr.aria-label]="'Stock of ' + p.name"
+                      (change)="setNumber(p, 'stock', $any($event.target))"
+                    />
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+                  </label>
+                  @if (p.stock <= 0) {
+                    <span class="adm-badge is-red">Sold Out</span>
+                  } @else if (p.stock <= lowStock) {
+                    <span class="adm-badge is-orange">Low stock</span>
+                  }
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    role="switch"
+                    class="adm-switch"
+                    [attr.aria-checked]="p.active"
+                    [attr.aria-label]="'Show ' + p.name + ' in the store'"
+                    [disabled]="saving() === p._id"
+                    (click)="toggleActive(p)"
+                  ></button>
+                  <span class="meta">{{ p.active ? 'In store' : 'Hidden' }}</span>
+                </td>
+
+                <td>
+                  <div class="actions">
+                    <a class="adm-link" [routerLink]="['/admin/products', p._id, 'edit']">Edit</a>
+                    @if (p.active) {
+                      <a class="adm-link" [routerLink]="['/product', p._id]" target="_blank">View</a>
+                    }
+                    <button type="button" class="adm-link is-danger" (click)="remove(p)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

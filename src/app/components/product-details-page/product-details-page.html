@@ -34,6 +34,11 @@
       }
       <h1>{{ p.name }}</h1>
       <p class="price">{{ p.price | currency: 'PHP' }}</p>
+      @if (p.stock > 0) {
+        <p class="stock">{{ p.stock }} in stock</p>
+      } @else {
+        <p class="stock out">Sold out</p>
+      }
 
       @if (p.size.length > 0) {
         <p class="label">Sizes</p>
@@ -47,8 +52,12 @@
       <h2 class="label">Description</h2>
       <p class="description">{{ p.description }}</p>
 
-      <button type="button" class="order-btn btn-solid" (click)="ordering.set(true)">Order now</button>
-      <p class="fine">You pick your size and drop-off point next.</p>
+      <button type="button" class="order-btn btn-solid" [disabled]="p.stock <= 0" (click)="ordering.set(true)">
+        {{ p.stock > 0 ? 'Order now' : 'Sold out' }}
+      </button>
+      <p class="fine">
+        {{ p.stock > 0 ? 'You pick your size, quantity and drop-off point next.' : 'Check back soon. We restock often.' }}
+      </p>
     </section>
   </article>
 

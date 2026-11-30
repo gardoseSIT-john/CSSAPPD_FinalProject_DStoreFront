@@ -1,1 +1,160 @@
-<p>admin-add-product-panel works!</p>
+<div class="adm-page">
+  <p class="adm-crumbs">
+    <a routerLink="/admin">Home</a> › <a routerLink="/admin/products">Manage Products</a> ›
+    {{ productId() ? 'Edit Product' : 'Add Product' }}
+  </p>
+  <h1 class="adm-title">{{ productId() ? 'Edit Product' : 'Add Product' }}</h1>
+
+  @if (loading()) {
+    <p class="adm-empty">Loading product…</p>
+  } @else {
+    <form class="layout" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="main">
+        <!-- ---------- basic info ---------- -->
+        <section class="adm-card">
+          <h2>Basic Information</h2>
+
+          <div class="field">
+            <span class="adm-label req">Product Images</span>
+            <div class="images">
+              @for (img of images(); track $index) {
+                <figure class="pic">
+                  <img [src]="img" [alt]="'Product image ' + ($index + 1)" />
+                  @if ($index === 0) {
+                    <span class="cover">Cover</span>
+                  } @else {
+                    <button type="button" class="make-cover" (click)="makeCover($index)">Make cover</button>
+                  }
+                  <button type="button" class="remove" (click)="removeImage($index)" aria-label="Remove image">×</button>
+                </figure>
+              }
+              @if (images().length < maxImages) {
+                <label class="add">
+                  <input type="file" accept="image/*" multiple class="sr-only" (change)="onFiles($event)" />
+                  <span class="plus" aria-hidden="true">+</span>
+                  <span>Upload</span>
+                </label>
+              }
+            </div>
+
+            <div class="url-row">
+              <input
+                class="adm-input"
+                type="url"
+                placeholder="…or paste an image link (https://…)"
+                aria-label="Image link"
+                [value]="imageUrl()"
+                (input)="imageUrl.set($any($event.target).value)"
+                (keydown.enter)="$event.preventDefault(); addUrl()"
+              />
+              <button type="button" class="adm-btn" (click)="addUrl()">Add link</button>
+            </div>
+            <p class="adm-hint">Up to {{ maxImages }} images. The first one is the cover customers see.</p>
+            @if (imageError()) {
+              <p class="adm-error">{{ imageError() }}</p>
+            }
+            @if (submitted() && images().length === 0) {
+              <p class="adm-error">Add at least one image.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="adm-label req" for="name">Product Name</label>
+            <div class="counted">
+              <input id="name" class="adm-input" formControlName="name" maxlength="255" placeholder="Ex. Oversized Denim Jacket" />
+              <span class="count">{{ form.controls.name.value.length }}/255</span>
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p class="adm-error">Product name is required.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="adm-label" for="tags">Category</label>
+            <input id="tags" class="adm-input" formControlName="tags" placeholder="Ex. jackets, casual" />
+            <p class="adm-hint">Separate with commas. Customers can search by these.</p>
+          </div>
+        </section>
+
+        <!-- ---------- details ---------- -->
+        <section class="adm-card">
+          <h2>Product Details</h2>
+
+          <div class="field">
+            <label class="adm-label" for="description">Description</label>
+            <textarea id="description" class="adm-input" rows="5" formControlName="description" placeholder="Material, fit, how to wash it…"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="adm-label" for="sizes">Sizes</label>
+            <input id="sizes" class="adm-input" formControlName="sizes" placeholder="Ex. S, M, L, XL" />
+            <p class="adm-hint">Separate with commas. Leave empty if it has no sizes.</p>
+          </div>
+        </section>
+
+        <!-- ---------- price & stock ---------- -->
+        <section class="adm-card">
+          <h2>Price, Stock &amp; Visibility</h2>
+
+          <div class="two">
+            <div class="field">
+              <label class="adm-label req" for="price">Price</label>
+              <div class="money">
+                <span>₱</span>
+                <input id="price" class="adm-input" type="number" min="0" step="0.01" formControlName="price" />
+              </div>
+              @if (form.controls.price.touched && form.controls.price.invalid) {
+                <p class="adm-error">Enter a price of 0 or more.</p>
+              }
+            </div>
+
+            <div class="field">
+              <label class="adm-label req" for="stock">Stock</label>
+              <input id="stock" class="adm-input" type="number" min="0" step="1" formControlName="stock" />
+              @if (form.controls.stock.touched && form.controls.stock.invalid) {
+                <p class="adm-error">Enter a whole number, 0 or more.</p>
+              }
+            </div>
+          </div>
+
+          <div class="visible">
+            <button
+              type="button"
+              role="switch"
+              class="adm-switch"
+              aria-labelledby="active-label"
+              [attr.aria-checked]="form.controls.active.value"
+              (click)="toggleActive()"
+            ></button>
+            <div>
+              <b id="active-label">Active</b>
+              <p class="adm-hint">
+                {{ form.controls.active.value ? 'Customers can see and order this product.' : 'Hidden from the store. Customers can’t see it.' }}
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="adm-card tips">
+        <h2>Tips</h2>
+        <ul>
+          <li>Use clear photos on a plain background. The first image is the cover.</li>
+          <li>Put the type and style in the name, e.g. “Oversized Denim Jacket”.</li>
+          <li>Set stock to what you really have. At 0 it shows as Sold Out.</li>
+          <li>Turn Active off to hide a product without deleting it.</li>
+        </ul>
+      </aside>
+
+      <div class="adm-card bar">
+        @if (error()) {
+          <p class="adm-error" role="alert">{{ error() }}</p>
+        }
+        <a class="adm-btn" routerLink="/admin/products">Cancel</a>
+        <button type="submit" class="adm-btn adm-btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : productId() ? 'Save changes' : 'Add product' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,37 @@
+<section class="stage">
+  <app-marquee-band class="top-band" [items]="marquee" />
+
+  <p class="small">Join the underdogs</p>
+  <h1 class="mark">ADMIN</h1>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" type="text" formControlName="username" autocomplete="username" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <p class="error" role="alert">Username is required.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Admin password</label>
+      <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="error" role="alert">Password is required.</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Creating…' : 'Create account' }}
+    </button>
+  </form>
+
+  <nav class="links">
+    <a routerLink="/admin/login">Have an account? Log in</a>
+    <a routerLink="/">Back to shop</a>
+  </nav>
+</section>

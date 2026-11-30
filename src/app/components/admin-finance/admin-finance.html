@@ -1,0 +1,86 @@
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › My Balance</p>
+  <h1 class="adm-title">My Balance</h1>
+
+  <p class="adm-alert">
+    An order’s money is added to your balance once you mark it <b>Delivered</b>. Paid orders that
+    are still being packed or shipped show as pending.
+  </p>
+
+  @if (failed()) {
+    <p class="adm-alert is-error">Could not load orders. Is the backend running?</p>
+  }
+
+  <div class="top">
+    <section class="adm-card balance">
+      <h2>Total Balance</h2>
+      <p class="big"><span>PHP</span> {{ money().balance | currency: 'PHP' : '' }}</p>
+      <div class="lines">
+        <span>Pending (paid, not delivered yet): <b>{{ money().pending | currency: 'PHP' }}</b></span>
+        <span>Waiting for payment: <b>{{ money().unpaid | currency: 'PHP' }}</b></span>
+      </div>
+      <p class="note">Refunded so far: <b>{{ money().refunded | currency: 'PHP' }}</b> (already left out of the balance).</p>
+    </section>
+
+    <section class="adm-card summary">
+      <div class="adm-card-head">
+        <h2>Sales Summary</h2>
+        <a class="adm-link" routerLink="/admin/orders" [queryParams]="{ tab: 'delivered' }">Orders ›</a>
+      </div>
+      <dl>
+        <div><dt>Delivered orders</dt><dd>{{ money().deliveredCount }}</dd></div>
+        <div><dt>Average order</dt><dd>{{ money().average | currency: 'PHP' }}</dd></div>
+        <div><dt>Best seller</dt><dd class="best">{{ money().best }}</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="adm-card">
+    <h2>Sales, last {{ days }} days</h2>
+    <div class="chart" role="img" [attr.aria-label]="'Delivered sales for each of the last ' + days + ' days'">
+      @for (d of chart(); track d.label) {
+        <div class="col" [title]="d.label + ': ' + (d.value | currency: 'PHP')">
+          <span class="val">{{ d.value ? (d.value | currency: 'PHP' : 'symbol' : '1.0-0') : '' }}</span>
+          <span class="bar" [style.height.%]="d.height"></span>
+          <span class="day">{{ d.label }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="adm-card">
+    <h2>Transactions</h2>
+    @if (loading()) {
+      <p class="adm-empty">Loading…</p>
+    } @else if (transactions().length === 0) {
+      <p class="adm-empty">No sales yet.</p>
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Order</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of transactions(); track o._id) {
+              <tr>
+                <td class="nowrap">{{ o.createdAt | date: 'MMM d, y' }}</td>
+                <td class="mono">#{{ o._id.slice(-8).toUpperCase() }}</td>
+                <td>{{ o.product?.name ?? 'Deleted product' }} × {{ o.quantity }}</td>
+                <td><span [class]="'adm-badge ' + kind[o.status]!.tone">{{ kind[o.status]!.label }}</span></td>
+                <td class="num" [class.minus]="o.status === 'returned'" [class.pending]="kind[o.status]!.label === 'Pending'">
+                  {{ kind[o.status]!.sign }}{{ total(o) | currency: 'PHP' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

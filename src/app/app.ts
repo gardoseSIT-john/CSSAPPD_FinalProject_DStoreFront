@@ -1,11 +1,17 @@
 import { Component, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { Intro } from './components/intro/intro';
 import { SiteHeader } from './components/site-header/site-header';
 import { SiteFooter } from './components/site-footer/site-footer';
 
 const INTRO_KEY = 'introSeen';
+
+// admin panel pages have their own sidebar, so the store header/footer hide there
+const isAdminPanel = (url: string) =>
+  url.startsWith('/admin') && !url.startsWith('/admin/login') && !url.startsWith('/admin/register');
 
 @Component({
   selector: 'app-root',
@@ -18,6 +24,14 @@ export class App {
 
   // the welcome intro plays once per browser tab, and never on admin pages
   protected readonly showIntro = signal(this.shouldShowIntro());
+
+  protected readonly inAdminPanel = toSignal(
+    inject(Router).events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => isAdminPanel(e.urlAfterRedirects)),
+    ),
+    { initialValue: isAdminPanel(this.document.location.pathname) },
+  );
 
   constructor() {
     // keep anchor links (#shop, #collections) from hiding under the sticky header
