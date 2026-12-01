@@ -1,0 +1,120 @@
+<div class="adm-page">
+  <h1 class="hello">{{ greeting }}, <span>{{ username() || 'Admin' }}</span></h1>
+
+  @if (service.error()) {
+    <p class="adm-alert is-error" role="alert">{{ service.error() }}</p>
+  }
+
+  <div class="top">
+    <section class="adm-card" aria-labelledby="tasks-title">
+      <h2 id="tasks-title">Task List</h2>
+
+      <div class="tiles">
+        @for (t of tasks(); track t.label) {
+          <a class="tile" routerLink="/admin/orders" [queryParams]="{ tab: t.tab }">
+            <span class="num">{{ loading() ? '–' : t.value }}</span>
+            <span class="lbl">{{ t.label }}</span>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </a>
+        }
+      </div>
+
+      <div class="groups">
+        <div>
+          <h3>Products</h3>
+          @for (r of productRows(); track r.label) {
+            <a class="row" routerLink="/admin/products" [queryParams]="{ tab: r.tab }">
+              <span>{{ r.label }}</span>
+              @if (r.urgent && r.value > 0) {
+                <span class="adm-badge is-red">Urgent</span>
+              }
+              <b>{{ loading() ? '–' : r.value }} ›</b>
+            </a>
+          }
+        </div>
+        <div>
+          <h3>Orders</h3>
+          @for (r of orderRows(); track r.label) {
+            <a class="row" routerLink="/admin/orders" [queryParams]="{ tab: r.tab }">
+              <span>{{ r.label }}</span>
+              <b>{{ loading() ? '–' : r.value }} ›</b>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+
+    <aside class="adm-card profile" aria-label="Shortcuts">
+      <div class="who">
+        <span class="avatar" aria-hidden="true">{{ (username() || 'A').charAt(0).toUpperCase() }}</span>
+        <div>
+          <b>{{ username() || 'Admin' }}</b>
+          <span class="adm-badge is-blue">Store Admin</span>
+        </div>
+      </div>
+      <a class="adm-btn" routerLink="/admin/products" [queryParams]="{ add: 1 }">+ Add a product</a>
+      <a class="adm-btn" routerLink="/admin/settings">Settings</a>
+      <a class="adm-btn" routerLink="/" target="_blank">View store</a>
+    </aside>
+  </div>
+
+  <div class="bottom">
+    <section class="adm-card" aria-labelledby="advisor-title">
+      <div class="adm-card-head">
+        <h2 id="advisor-title">Business Advisor</h2>
+        <a class="adm-link" routerLink="/admin/finance">Finance ›</a>
+      </div>
+      <p class="sub adm-muted">Money collected, last 7 days</p>
+
+      <div class="advisor">
+        <div class="chart" role="img" [attr.aria-label]="'Money collected for each of the last 7 days: ' + (week().map(d => d.label + ' ' + d.value).join(', '))">
+          @for (d of week(); track d.label) {
+            <div class="col">
+              <span class="val">{{ d.value ? (d.value | currency: currencyCode : 'symbol-narrow' : '1.0-0') : '' }}</span>
+              <span class="bar" [style.height.%]="d.height"></span>
+              <span class="day">{{ d.label }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="stats">
+          <div class="stat is-main">
+            <span>Collected today</span>
+            <b>{{ (s()?.today?.collected ?? 0) | currency: currencyCode : 'symbol-narrow' }}</b>
+          </div>
+          <div class="stat">
+            <span>Net sales (all time)</span>
+            <b>{{ (s()?.money?.netSales ?? 0) | currency: currencyCode : 'symbol-narrow' }}</b>
+          </div>
+          <div class="stat">
+            <span>Average order</span>
+            <b>{{ (s()?.money?.averageOrder ?? 0) | currency: currencyCode : 'symbol-narrow' }}</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="adm-card" aria-labelledby="health-title">
+      <h2 id="health-title">Store Health</h2>
+      <div class="rates">
+        <div>
+          <span class="adm-muted">Cancel rate</span>
+          <b>{{ s()?.orders?.cancelRate ?? 0 }} %</b>
+        </div>
+        <div>
+          <span class="adm-muted">Stale orders</span>
+          <b>{{ s()?.orders?.stale ?? 0 }}</b>
+        </div>
+      </div>
+      <h3 class="checks-title">Checklist ({{ checksDone() }}/{{ checks().length }})</h3>
+      <ul class="checks">
+        @for (c of checks(); track c.label) {
+          <li [class.done]="c.done">
+            <span class="tick" aria-hidden="true">{{ c.done ? '✓' : '!' }}</span>
+            {{ c.label }}<span class="sr-only">{{ c.done ? ': done' : ': needs work' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

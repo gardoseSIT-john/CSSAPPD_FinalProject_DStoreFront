@@ -1,0 +1,23 @@
+<a class="cell" [routerLink]="['/product', product()._id]">
+  <div class="media">
+    <!-- The name is already in the link text, so the pictures are decorative. -->
+    <img [src]="imageUrl()" alt="" loading="lazy" />
+    @if (altImageUrl(); as alt) {
+      <img class="alt" [src]="alt" alt="" loading="lazy" />
+    }
+
+    @if (product().stock <= 0) {
+      <span class="sold">Sold out</span>
+    } @else if (product().stock <= lowStock) {
+      <span class="sold few">Only {{ product().stock }} left</span>
+    }
+
+    <span class="size"><span class="sr-only">Size </span>{{ product().size }}</span>
+  </div>
+
+  <!-- DOM order = reading order: name, then price. -->
+  <div class="row">
+    <span class="name">{{ product().name }}</span>
+    <span class="price">{{ product().price | currency: currencyCode : 'symbol-narrow' }}</span>
+  </div>
+</a>

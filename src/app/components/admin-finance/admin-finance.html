@@ -1,0 +1,101 @@
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › My Balance</p>
+  <h1 class="adm-title">My Balance</h1>
+
+  <p class="adm-alert">
+    Money counts once the shop has it: a delivery order when you approve its payment, a meet-up order when
+    you mark it completed. Cancelling a paid order creates a refund. Every number here is explained in
+    <b>FINANCE.md</b>.
+  </p>
+
+  @if (service.error()) {
+    <p class="adm-alert is-error" role="alert">{{ service.error() }}</p>
+  }
+
+  @if (s(); as st) {
+    <div class="top">
+      <section class="adm-card balance" aria-labelledby="balance-title">
+        <h2 id="balance-title">Net Sales</h2>
+        <p class="big"><span>PHP</span> {{ st.money.netSales | currency: currencyCode : '' }}</p>
+        <div class="lines">
+          <span>Collected: <b>{{ st.money.collected | currency: currencyCode : 'symbol-narrow' }}</b></span>
+          <span>Refunded: <b>{{ st.money.refunded | currency: currencyCode : 'symbol-narrow' }}</b></span>
+          <span>Refunds owed: <b>{{ st.money.refundsOwed | currency: currencyCode : 'symbol-narrow' }}</b></span>
+        </div>
+        <p class="note">
+          Waiting for payment on open orders: <b>{{ st.money.awaitingPayment | currency: currencyCode : 'symbol-narrow' }}</b>
+          (not counted yet).
+        </p>
+      </section>
+
+      <section class="adm-card summary" aria-labelledby="summary-title">
+        <div class="adm-card-head">
+          <h2 id="summary-title">Sales Summary</h2>
+          <a class="adm-link" routerLink="/admin/orders" [queryParams]="{ tab: 'completed' }">Orders ›</a>
+        </div>
+        <dl>
+          <div><dt>Paid orders</dt><dd>{{ st.money.paidOrders }}</dd></div>
+          <div><dt>Items sold</dt><dd>{{ st.money.itemsSold }}</dd></div>
+          <div><dt>Average order</dt><dd>{{ st.money.averageOrder | currency: currencyCode : 'symbol-narrow' }}</dd></div>
+          <div>
+            <dt>Best seller</dt>
+            <dd class="best">{{ st.money.bestSeller ? st.money.bestSeller.name + ' (' + st.money.bestSeller.pieces + ' sold)' : '—' }}</dd>
+          </div>
+          <div><dt>Stock value</dt><dd>{{ st.stock.value | currency: currencyCode : 'symbol-narrow' }}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="adm-card" aria-labelledby="chart-title">
+      <h2 id="chart-title">Collected, last {{ chart().length }} days</h2>
+      <div class="chart" role="img" [attr.aria-label]="'Money collected per day. ' + (chart().map(d => d.label + ': ' + d.collected).join(', '))">
+        @for (d of chart(); track d.label) {
+          <div class="col" [title]="d.label + ': collected ' + d.collected + ', refunded ' + d.refunded">
+            <span class="val">{{ d.collected ? (d.collected | currency: currencyCode : 'symbol-narrow' : '1.0-0') : '' }}</span>
+            <span class="bar" [style.height.%]="d.height"></span>
+            <span class="day">{{ d.label }}</span>
+          </div>
+        }
+      </div>
+      <p class="adm-hint">Days follow the shop's time zone ({{ st.timeZone }}).</p>
+    </section>
+
+    <section class="adm-card" aria-labelledby="tx-title">
+      <h2 id="tx-title">Transactions</h2>
+      @if (st.transactions.length === 0) {
+        <p class="adm-empty">No payments yet.</p>
+      } @else {
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Order</th>
+                <th scope="col">Type</th>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of st.transactions; track t.reference + t.kind) {
+                <tr>
+                  <td class="nowrap">{{ t.at | date: 'MMM d, y · h:mm a' }}</td>
+                  <td class="mono">
+                    <a class="adm-link" routerLink="/admin/orders" [queryParams]="{ tab: null }">{{ t.reference }}</a>
+                  </td>
+                  <td><span [class]="'adm-badge ' + kind[t.kind].tone">{{ kind[t.kind].label }}</span></td>
+                  <td>{{ t.method === 'qr' ? 'QR' : 'Cash' }}</td>
+                  <td class="num" [class.minus]="t.amount < 0" [class.pending]="t.kind === 'refund_due'">
+                    {{ t.amount < 0 ? '−' : '+' }}{{ (t.amount < 0 ? -t.amount : t.amount) | currency: currencyCode : 'symbol-narrow' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else if (loading()) {
+    <p class="adm-empty" role="status">Loading…</p>
+  }
+</div>

@@ -1,0 +1,29 @@
+<header>
+  <nav class="bar" aria-label="Main">
+    <div class="links">
+      <a routerLink="/" fragment="shop">Shop</a>
+      <a routerLink="/" fragment="collections" class="wide-only">Collections</a>
+      <a routerLink="/" fragment="featured" class="wide-only">Featured</a>
+    </div>
+
+    <a routerLink="/" class="wordmark" [attr.aria-label]="brand.name + ' home'">{{ brand.name }}</a>
+
+    <div class="right">
+      <a routerLink="/track" class="pill wide-only">Track order</a>
+
+      <a class="pill cart" routerLink="/cart">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96a2 2 0 0 0 2 2h12v-2H7.42a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+          />
+        </svg>
+        <span class="cart-word">Cart</span>
+        <span class="sr-only">{{ cartLabel() }}</span>
+        @if (cart.count() > 0) {
+          <span class="badge" aria-hidden="true">{{ cart.count() }}</span>
+        }
+      </a>
+    </div>
+  </nav>
+</header>

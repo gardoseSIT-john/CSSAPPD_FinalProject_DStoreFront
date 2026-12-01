@@ -1,0 +1,196 @@
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › Orders</p>
+  <h1 class="adm-title">Orders</h1>
+
+  <section class="adm-card">
+    <nav class="adm-tabs" aria-label="Filter orders">
+      @for (t of tabs; track t.key) {
+        <a
+          class="adm-tab"
+          [class.on]="activeTab() === t.key"
+          [attr.aria-current]="activeTab() === t.key ? 'page' : null"
+          routerLink="."
+          [queryParams]="{ tab: t.key === 'all' ? null : t.key }"
+        >
+          {{ t.label }}
+          @if (t.key !== 'all' && counts()[t.key]) {
+            <span class="adm-tab-num" [class.is-quiet]="!loud.includes(t.key)">{{ counts()[t.key] }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="toolbar">
+      <input
+        class="adm-input search"
+        type="search"
+        placeholder="Search reference, line code, buyer, phone, payment ref"
+        aria-label="Search orders"
+        (input)="query.set($any($event.target).value)"
+      />
+      <span class="adm-muted shown">{{ filtered().length }} order{{ filtered().length === 1 ? '' : 's' }}</span>
+      <button type="button" class="adm-btn adm-btn-sm" [disabled]="orders.loading()" (click)="reload()">Refresh</button>
+      @if (orders.lastUpdated(); as updated) {
+        <span class="adm-muted shown">Updated {{ updated | date: 'shortTime' }} · every 30 s</span>
+      }
+    </div>
+
+    <p class="adm-hint" role="status">{{ notice() }}</p>
+    @if (actionError() || orders.error()) {
+      <p class="adm-alert is-error" role="alert">{{ actionError() || orders.error() }}</p>
+    }
+
+    @if (!orders.loaded() && !orders.error()) {
+      <p class="adm-empty" role="status">Loading orders…</p>
+    } @else if (filtered().length === 0) {
+      <p class="adm-empty">No orders here.</p>
+    } @else {
+      <div class="list">
+        @for (o of filtered(); track o._id) {
+          <article class="order" [class.busy]="busyId() === o._id" [attr.aria-labelledby]="'o-' + o._id">
+            <header>
+              <h2 class="oid" [id]="'o-' + o._id">{{ o.reference }}</h2>
+              <span class="adm-muted when">{{ o.createdAt | date: 'MMM d, y · h:mm a' }}</span>
+              <span class="adm-badge">{{ o.fulfilment === 'delivery' ? 'Delivery' : 'Meet-up' }}</span>
+              @if (o.stale) {
+                <span class="adm-badge is-red" [title]="o.stale">Stale</span>
+              }
+              @if (o.duplicateReferenceOf.length > 0) {
+                <span class="adm-badge is-red">Same payment ref as {{ o.duplicateReferenceOf.join(', ') }}</span>
+              }
+              <span [class]="'adm-badge status ' + tone[o.status]">{{ labels[o.status] }}</span>
+            </header>
+
+            @if (o.stale) {
+              <p class="flag">⚠ {{ o.stale }}</p>
+            }
+
+            <div class="body">
+              <div class="prod">
+                <ul class="lines">
+                  @for (item of o.items; track item.code) {
+                    <li>
+                      <img class="adm-thumb" [src]="thumb(item.image)" alt="" />
+                      <div>
+                        <b>{{ item.name }}</b>
+                        <span class="adm-muted small">Size {{ item.size }} · {{ item.quantity }} × {{ item.price | currency: currencyCode : 'symbol-narrow' }}</span>
+                        <span class="adm-muted small mono">{{ item.code }}</span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="cell">
+                <span class="k">Buyer</span>
+                <b>{{ o.customer.name }}</b>
+                <a class="adm-muted small" [href]="'tel:' + o.customer.contactNumber">{{ o.customer.contactNumber }}</a>
+                @if (o.customer.email) {
+                  <span class="adm-muted small">{{ o.customer.email }}</span>
+                }
+              </div>
+
+              <div class="cell">
+                @if (o.fulfilment === 'delivery') {
+                  <span class="k">Deliver to</span>
+                  <span>{{ address(o) }}</span>
+                  @if (o.delivery.notes) {
+                    <span class="adm-muted small">Note: {{ o.delivery.notes }}</span>
+                  }
+                } @else {
+                  <span class="k">Meet-up</span>
+                  <span>{{ o.meetup.location }}</span>
+                  @if (o.meetup.notes) {
+                    <span class="adm-muted small">Note: {{ o.meetup.notes }}</span>
+                  }
+                }
+              </div>
+
+              <div class="cell">
+                <span class="k">Total · {{ pieces(o) }} pc</span>
+                <b class="money">{{ o.total | currency: currencyCode : 'symbol-narrow' }}</b>
+                <span class="adm-muted small">
+                  {{ o.payment.method === 'qr' ? 'QR payment' : 'Cash' }}
+                  @if (o.payment.paidAt) {
+                    · paid {{ o.payment.paidAt | date: 'MMM d' }}
+                  }
+                </span>
+                @if (o.payment.reference) {
+                  <span class="adm-muted small mono">Ref {{ o.payment.reference }}</span>
+                }
+                @if (o.payment.proofUploadedAt) {
+                  <button type="button" class="adm-link" (click)="viewingProof.set(o)">View screenshot</button>
+                }
+                @if (o.refund.status === 'due') {
+                  <span class="adm-badge is-red">Refund due {{ o.refund.amount | currency: currencyCode : 'symbol-narrow' }}</span>
+                } @else if (o.refund.status === 'done') {
+                  <span class="adm-badge is-green">Refunded {{ o.refund.amount | currency: currencyCode : 'symbol-narrow' }}</span>
+                }
+              </div>
+
+              <div class="acts">
+                @for (a of actionsFor(o); track a.label) {
+                  <button
+                    type="button"
+                    class="adm-btn adm-btn-sm"
+                    [class.adm-btn-primary]="a.kind === 'primary'"
+                    [class.adm-btn-danger]="a.kind === 'danger'"
+                    [disabled]="busyId() === o._id"
+                    [attr.aria-label]="a.label + ', order ' + o.reference"
+                    (click)="press(o, a)"
+                  >
+                    {{ a.label }}
+                  </button>
+                }
+                @if (o.refund.status === 'due') {
+                  <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" (click)="openRefund(o)">Record refund</button>
+                }
+                @if (actionsFor(o).length === 0 && o.refund.status !== 'due') {
+                  <span class="adm-muted small">Closed</span>
+                }
+              </div>
+            </div>
+
+            <details class="history">
+              <summary>History ({{ o.history.length }})</summary>
+              <ol>
+                @for (h of o.history; track $index) {
+                  <li>
+                    <span class="adm-muted mono">{{ h.at | date: 'MMM d, h:mm a' }}</span>
+                    <span>{{ labels[h.status] }} · by {{ h.by }}@if (h.note) { — {{ h.note }} }</span>
+                  </li>
+                }
+              </ol>
+            </details>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (asking(); as a) {
+  <app-step-dialog
+    [title]="a.action.ask!.title"
+    [message]="a.order.reference + ': ' + a.action.ask!.message"
+    [noteLabel]="a.action.ask!.noteLabel"
+    [noteRequired]="!!a.action.ask!.noteRequired"
+    [confirmLabel]="a.action.ask!.confirmLabel"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (confirmed)="move(a.order, a.action, $event)"
+    (cancelled)="asking.set(null)"
+  />
+}
+@if (refunding(); as o) {
+  <app-refund-dialog
+    [order]="o"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (confirmed)="recordRefund(o, $event)"
+    (cancelled)="refunding.set(null)"
+  />
+}
+@if (viewingProof(); as o) {
+  <app-proof-dialog [order]="o" (closed)="viewingProof.set(null)" />
+}

@@ -1,0 +1,95 @@
+<main>
+  <app-hero-carousel [products]="forSale()" />
+  <app-marquee-band [items]="brand.notices" />
+
+  <section id="collections" class="block" aria-labelledby="collections-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Shop by collection</p>
+          <h2 id="collections-title">Collections</h2>
+        </div>
+        <span class="count">Tap one to filter the shop</span>
+      </div>
+    </div>
+    <app-collection-loop [products]="forSale()" (picked)="pickCollection($event)" />
+  </section>
+
+  <section id="featured" class="block" aria-labelledby="featured-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Featured</p>
+          <h2 id="featured-title">Featured pieces</h2>
+        </div>
+        <span class="count">{{ forSale().length }} pieces</span>
+      </div>
+    </div>
+    <app-product-rail [products]="forSale()" />
+  </section>
+
+  <section id="shop" class="block wrap" aria-labelledby="shop-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">The shelf</p>
+        <h2 id="shop-title">All products</h2>
+      </div>
+      <span class="count" aria-live="polite">{{ visibleProducts().length }} of {{ shop.products().length }}</span>
+    </div>
+
+    <div class="filters">
+      <div class="search">
+        <label for="search">Search products</label>
+        <div class="field">
+          <input
+            #searchBox
+            id="search"
+            type="search"
+            placeholder="Search by name or tag"
+            autocomplete="off"
+            [value]="searchText()"
+            (input)="onSearch($event)"
+          />
+          @if (searchText()) {
+            <button type="button" class="clear" (click)="clearSearch()">Clear</button>
+          }
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter by tag">
+        <button type="button" [attr.aria-pressed]="!tag()" (click)="setTag(null)">All</button>
+        @for (t of tags; track t) {
+          <button type="button" [attr.aria-pressed]="tag() === t" (click)="setTag(t)">{{ t }}</button>
+        }
+      </div>
+    </div>
+
+    @if (shop.error()) {
+      <div class="empty" role="alert">
+        <p>{{ shop.error() }}</p>
+        <button type="button" class="btn-ghost" (click)="shop.load()">Retry</button>
+      </div>
+    } @else if (!shop.loaded()) {
+      <p class="empty" role="status">Loading…</p>
+    } @else if (shop.products().length === 0) {
+      <p class="empty">Nothing here yet. Check back soon.</p>
+    } @else if (visibleProducts().length === 0) {
+      <div class="empty">
+        <p>No products match{{ tag() ? ' the ' + tag() + ' tag' : '' }}{{ searchText() ? ' "' + searchText() + '"' : '' }}.</p>
+        <button type="button" class="btn-ghost" (click)="clearAll()">Show everything</button>
+      </div>
+    } @else {
+      <ul class="grid">
+        @for (product of visibleProducts(); track product._id) {
+          <li><app-product-cell [product]="product" /></li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="big-band">
+    <app-marquee-band [items]="brand.bigWords" size="large" [reverse]="true" />
+  </div>
+
+  <app-ceo-note />
+</main>

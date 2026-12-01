@@ -1,0 +1,144 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.toolbar .adm-tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.search {
+  width: 260px;
+  max-width: 100%;
+}
+
+tr.busy {
+  opacity: 0.55;
+}
+
+tr.hidden .info {
+  opacity: 0.55;
+}
+
+.info {
+  display: flex;
+  gap: 14px;
+  min-width: 260px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  color: #fff;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--a-muted);
+  font-size: 0.76rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+/* number box that looks like text until you hover or click it */
+.edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: text;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.edit:hover,
+.edit:focus-within {
+  border-color: var(--a-line-strong);
+  background: var(--paper);
+}
+
+.edit input {
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.edit input:focus {
+  outline: none;
+}
+
+.unit {
+  color: var(--a-muted);
+}
+
+.edit svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--a-muted);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+td .adm-badge {
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.adm-empty .adm-btn {
+  margin-top: 12px;
+}
+
+.linklike {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

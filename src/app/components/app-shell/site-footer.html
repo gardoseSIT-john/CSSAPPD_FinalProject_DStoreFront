@@ -1,0 +1,22 @@
+<footer class="foot">
+  <div class="wrap top">
+    <div>
+      <p class="mark">{{ brand.name }}</p>
+      <p class="note">{{ brand.tagline }}</p>
+    </div>
+
+    <nav class="links" aria-label="Footer">
+      <a routerLink="/" fragment="shop">Shop</a>
+      <a routerLink="/" fragment="collections">Collections</a>
+      <a routerLink="/" fragment="featured">Featured</a>
+      <a routerLink="/cart">Cart</a>
+      <a routerLink="/track">Track order</a>
+      <a routerLink="/admin">Admin</a>
+    </nav>
+  </div>
+
+  <div class="wrap legal">
+    <span>&copy; {{ year }} {{ brand.name }}. All rights reserved.</span>
+    <span>Support {{ brand.supportHours }}</span>
+  </div>
+</footer>

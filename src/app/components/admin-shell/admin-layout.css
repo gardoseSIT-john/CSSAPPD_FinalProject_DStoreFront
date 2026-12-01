@@ -1,0 +1,226 @@
+.shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- sidebar ---------- */
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 20px 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--a-line);
+  background: #050505;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 22px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+
+.logo-text b {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+.logo-text small {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--a-text);
+  font: inherit;
+  font-size: 0.93rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--a-raised);
+  color: #fff;
+}
+
+.item.on {
+  background: var(--a-primary-soft);
+  color: #fff;
+  box-shadow: inset 2px 0 0 #fff;
+}
+
+.item svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.item .chev {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.item .chev.up {
+  transform: rotate(180deg);
+}
+
+.subs.closed {
+  display: none;
+}
+
+.sub {
+  display: block;
+  padding: 9px 12px 9px 44px;
+  border-radius: 8px;
+  color: var(--a-text);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+.sub:hover {
+  background: var(--a-raised);
+  color: #fff;
+}
+
+.sub.on {
+  color: #fff;
+  font-weight: 600;
+}
+
+.sub.on::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 2px -13px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.side-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--a-line);
+}
+
+.content {
+  min-width: 0;
+}
+
+/* ---------- small screens: sidebar turns into a top bar ---------- */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+    height: auto;
+    padding: 14px 16px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--a-line);
+  }
+
+  .logo {
+    padding: 0 0 12px;
+  }
+
+  .nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .item,
+  .sub {
+    width: auto;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .group-btn {
+    display: none;
+  }
+
+  .subs,
+  .subs.closed {
+    display: contents;
+  }
+
+  .side-foot {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+/* keyboard users can jump past the sidebar */
+.skip {
+  position: absolute;
+  top: -60px;
+  left: 12px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.content:focus {
+  outline: none;
+}

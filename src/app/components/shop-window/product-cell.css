@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cell {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, opacity 0.4s ease;
+}
+
+.cell:hover .media img,
+.cell:focus-visible .media img {
+  transform: scale(1.05);
+}
+
+.alt {
+  opacity: 0;
+}
+
+.cell:hover .alt,
+.cell:focus-visible .alt {
+  opacity: 1;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, #161616 0 10px, #111 10px 20px);
+}
+
+/* top-left size badge */
+.size {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(6px);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* name left, price right, under the picture */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 2px 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.cell:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.price {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .name {
+    max-width: 100%;
+  }
+}
+
+.sold {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sold.few {
+  background: var(--accent);
+  color: #000;
+}
+
+.cell:has(.sold:not(.few)) img {
+  filter: grayscale(100%) brightness(0.6);
+}

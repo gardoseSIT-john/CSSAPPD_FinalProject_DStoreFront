@@ -1,0 +1,89 @@
+<div class="adm-page">
+  <p class="adm-crumbs"><a routerLink="/admin">Home</a> › Settings</p>
+  <h1 class="adm-title">Settings</h1>
+
+  @if (loadError()) {
+    <p class="adm-alert is-error" role="alert">{{ loadError() }}</p>
+  } @else if (!loaded()) {
+    <p class="adm-empty" role="status">Loading…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="layout">
+        <section class="adm-card" aria-labelledby="meetup-title">
+          <h2 id="meetup-title">Meet-up locations</h2>
+          <p class="adm-hint">Buyers pick one of these at checkout. With no locations, meet-up is switched off.</p>
+
+          <div formArrayName="meetupLocations">
+            @for (control of locations.controls; track control; let i = $index) {
+              <div class="row">
+                <input
+                  class="adm-input"
+                  type="text"
+                  maxlength="100"
+                  [formControlName]="i"
+                  [attr.aria-label]="'Meet-up location ' + (i + 1)"
+                  placeholder="Ex. SM Baguio, main entrance"
+                />
+                <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" [attr.aria-label]="'Remove location ' + (i + 1)" (click)="removeLocation(i)">
+                  Remove
+                </button>
+              </div>
+            } @empty {
+              <p class="adm-muted">No locations yet.</p>
+            }
+          </div>
+          <button type="button" class="adm-btn adm-btn-sm" (click)="addLocation()">+ Add location</button>
+        </section>
+
+        <section class="adm-card" aria-labelledby="pay-title">
+          <h2 id="pay-title">Delivery payments</h2>
+          <p class="adm-hint">Buyers of delivery orders see this QR and account right after ordering, then send a screenshot.</p>
+
+          <div class="qr">
+            @if (qrImage()) {
+              <img class="qr-img" [src]="qrImage()" alt="Current shop QR code" />
+            } @else {
+              <div class="qr-empty">No QR yet</div>
+            }
+            <div class="qr-actions">
+              <label class="adm-btn adm-btn-sm">
+                {{ uploading() ? 'Uploading…' : qrImage() ? 'Replace QR' : 'Upload QR' }}
+                <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" [disabled]="uploading()" (change)="onQrFile($event)" />
+              </label>
+              @if (qrImage()) {
+                <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" (click)="qrImage.set('')">Remove QR</button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="adm-label" for="set-channel">Channel</label>
+            <input id="set-channel" class="adm-input" formControlName="channel" maxlength="40" placeholder="GCash, Maya, bank…" />
+          </div>
+          <div class="field">
+            <label class="adm-label" for="set-name">Account name</label>
+            <input id="set-name" class="adm-input" formControlName="accountName" maxlength="80" />
+          </div>
+          <div class="field">
+            <label class="adm-label" for="set-number">Account number</label>
+            <input id="set-number" class="adm-input" formControlName="accountNumber" maxlength="40" />
+          </div>
+          <div class="field">
+            <label class="adm-label" for="set-instructions">Extra instructions for buyers</label>
+            <textarea id="set-instructions" class="adm-input" rows="3" maxlength="300" formControlName="instructions"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <div class="adm-card bar">
+        <p class="adm-hint" role="status">{{ message() }}</p>
+        @for (e of errors(); track e) {
+          <p class="adm-error" role="alert">{{ e }}</p>
+        }
+        <button type="submit" class="adm-btn adm-btn-primary" [disabled]="saving() || uploading()">
+          {{ saving() ? 'Saving…' : 'Save settings' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

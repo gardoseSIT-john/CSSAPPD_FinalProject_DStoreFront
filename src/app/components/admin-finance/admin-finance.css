@@ -1,0 +1,157 @@
+.adm-page > .adm-card {
+  margin-bottom: 18px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.big {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+.big span {
+  color: var(--a-muted);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  vertical-align: middle;
+}
+
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  color: var(--a-text);
+  font-size: 0.88rem;
+}
+
+.lines b,
+.note b {
+  color: #fff;
+}
+
+.note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--a-raised);
+  color: var(--a-text);
+  font-size: 0.86rem;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--a-line);
+}
+
+dl div:last-child {
+  border-bottom: 0;
+}
+
+dt {
+  color: var(--a-muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.best {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- chart ---------- */
+.chart {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  height: 220px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.col {
+  display: flex;
+  flex: 1 0 34px;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar {
+  width: 100%;
+  max-width: 30px;
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+}
+
+.val {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--a-text);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.day {
+  color: var(--a-muted);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+/* ---------- table ---------- */
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+td.num {
+  color: var(--a-green);
+  font-weight: 500;
+}
+
+td.num.minus {
+  color: var(--a-red);
+}
+
+td.num.pending {
+  color: var(--a-text);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

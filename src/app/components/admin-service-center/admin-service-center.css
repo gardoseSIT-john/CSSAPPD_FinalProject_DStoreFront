@@ -1,0 +1,94 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.intro {
+  margin: -6px 0 20px;
+  font-size: 0.9rem;
+}
+
+.field + .field,
+.two + .field {
+  margin-top: 18px;
+}
+
+.two .field + .field {
+  margin-top: 0;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.send .adm-hint {
+  margin: 0 auto 0 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div + div {
+  margin-top: 14px;
+}
+
+dt {
+  margin-bottom: 4px;
+  color: var(--a-muted);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+dd {
+  margin: 0;
+}
+
+.mail {
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+details {
+  border-top: 1px solid var(--a-line);
+}
+
+summary {
+  padding: 12px 0;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+details p {
+  margin: 0 0 12px;
+  color: var(--a-text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+  .layout,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
