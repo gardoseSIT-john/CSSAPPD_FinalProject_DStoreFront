@@ -78,8 +78,7 @@ export class CartService {
     saveIds(next);
   }
 
-  remove(id: string): void {
-    this.latestRefresh++; // an older refresh must not bring the item back
+    remove(id: string): void {
     const next = this.idsSignal().filter((existing) => existing !== id);
     this.idsSignal.set(next);
     this.lines.update((lines) => lines.filter((line) => line.id !== id));
@@ -87,8 +86,7 @@ export class CartService {
   }
 
   /** Empties the cart (used after an order is placed). */
-  clear(): void {
-    this.latestRefresh++;
+   clear(): void {
     this.idsSignal.set([]);
     this.lines.set([]);
     saveIds([]);
@@ -111,7 +109,9 @@ export class CartService {
     try {
       const lines = await Promise.all(ids.map((id) => this.fetchLine(id)));
       if (requestId !== this.latestRefresh) return;
-      this.lines.set(lines);
+      // Items removed while this refresh was running must not come back.
+      const current = this.idsSignal();
+      this.lines.set(lines.filter((line) => current.includes(line.id)));
     } catch {
       if (requestId === this.latestRefresh) {
         this.error.set('Could not load your cart. Check your connection and try again.');

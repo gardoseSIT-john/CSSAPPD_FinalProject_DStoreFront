@@ -2,7 +2,7 @@
 //   node scripts/createAdmin.js <username> <password>
 // Use single quotes around the password in PowerShell if it contains $ or other symbols.
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');

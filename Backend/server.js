@@ -3,7 +3,7 @@
 // Feature 2: admin login.
 // Feature 4: products API.
 // Feature 8: placing orders.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const cors = require('cors');
@@ -27,6 +27,18 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
+
+// On a host that puts a proxy in front of the app (Render, Railway, Heroku and similar),
+// set TRUST_PROXY=1 so the rate limits see each visitor's own address.
+// Leave it at 0 when running locally, or visitors could fake their address to dodge the limits.
+const TRUST_PROXY = Number(process.env.TRUST_PROXY || 0);
+if (!Number.isInteger(TRUST_PROXY) || TRUST_PROXY < 0) {
+  console.error('TRUST_PROXY must be a whole number (0 locally, usually 1 on a hosting platform).');
+  process.exit(1);
+}
+app.set('trust proxy', TRUST_PROXY);
+
+// Only the Angular app's address may call this API from a browser.
 
 // Only the Angular app's address may call this API from a browser.
 app.use(cors({ origin: FRONTEND_ORIGIN }));
