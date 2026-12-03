@@ -20,7 +20,7 @@ if (!process.env.JWT_SECRET) {
 
 // 0 when running locally. 1 on a host that sits behind a proxy (Render, Railway, Heroku...).
 // Leave it at 0 locally, or visitors could fake their address to dodge the rate limits.
-const TRUST_PROXY = Number(process.env.TRUST_PROXY || 0);
+const TRUST_PROXY = Number(process.env.TRUST_PROXY || 1);
 if (!Number.isInteger(TRUST_PROXY) || TRUST_PROXY < 0) {
   console.error('TRUST_PROXY must be a whole number (0 locally, usually 1 on a hosting platform).');
   process.exit(1);
