@@ -1,7 +1,9 @@
+
 // Builds the API. server.js starts it; the tests use it directly.
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const path = require('path');
 
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
@@ -36,6 +38,20 @@ function createApp({ frontendOrigin = 'http://localhost:4200', trustProxy = 0 } 
 
   // Unknown API address
   app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));
+
+  // Serve the Angular production build
+  const frontendBuildPath = path.join(__dirname, '..', 'dist', 'DStoreFront', 'browser');
+
+  app.use(express.static(frontendBuildPath));
+
+  // Angular fallback: serve index.html for frontend routes
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+
+    res.sendFile(path.join(frontendBuildPath, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
 
   // Broken JSON in a request body
   // eslint-disable-next-line no-unused-vars
